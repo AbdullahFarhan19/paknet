@@ -1,0 +1,17 @@
+<section id="packet" class="day" data-transition="fade">
+<h2>Every packet opens, down to its real bytes</h2>
+<div class="two">
+<div class="half">
+<p class="label">One packet in PAKNET</p>
+<div class="env link"><div class="env-head"><h3>Ethernet</h3><p class="bytes">14 bytes</p></div><p class="env-what"><b>To the next device:</b> 02:00:00:00:02:03</p><div class="env net"><div class="env-head"><h3>IP</h3><p class="bytes">20 bytes</p></div><p class="env-what"><b>Across the country:</b> 198.18.2.80</p><div class="env trans"><div class="env-head"><h3>TCP</h3><p class="bytes">20 bytes</p></div><p class="env-what"><b>Nothing gets lost:</b> port 54101 to port 80</p><div class="env app"><div class="env-head"><h3>HTTP</h3><p class="bytes">64 bytes</p></div><p class="env-what"><b>The question:</b> GET / at www.lahore.example</p></div></div></div></div>
+</div>
+<div class="half">
+<p class="label">The same packet in the real Wireshark</p>
+<img class="shot" src="/_blob/e57180465f249455c20c576216745d17" alt="Wireshark with the capture that PAKNET saved: ARP, DNS, TCP and HTTP. Packet 8 is open and shows the same 118 bytes and the same layers">
+</div>
+</div>
+<div class="ttl"><p class="ttl-text">TTL 6</p></div>
+<aside>SPEAKER 2: MAARIJ MOEEN  (1:34 to 2:02)
+
+This packet asks for a web page. It is like an envelope inside an envelope. Ethernet takes it to the next device. IP takes it across the country. TCP makes sure that nothing is lost. And inside is HTTP, the real question. These are real bytes: the real Wireshark opens them and shows exactly the same packet.</aside>
+</section>

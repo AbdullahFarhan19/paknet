@@ -1,0 +1,19 @@
+<section id="proof" class="day" data-transition="fade">
+<h2>Cisco’s routers choose the same ways as ours</h2>
+<div class="proof">
+<div class="tracer"><img class="tracer-img" src="/_blob/ea22034d448071ec8fb802d660aee215" alt="Nine cities of PAKNET built in Cisco Packet Tracer, with all lights green"></div>
+<div class="score"><p class="huge">156 of 156</p><p class="what2">routes are the same in Cisco Packet Tracer. After we cut a cable: <b>149 of 149</b>.</p></div>
+</div>
+<div class="cards">
+<div class="card"><p class="card-label">Cisco’s console</p><p class="mono">Karachi#show ip route ospf<br>O 198.18.2.0 [110/<b>166</b>] via 10.0.1.2, …</p></div>
+<div class="card"><p class="card-label">PAKNET’s console</p><p class="mono">Karachi#show ip route<br>O 198.18.2.0/24 [110/<b>166</b>] via 10.0.1.2, …</p></div>
+</div>
+<div class="checks">
+<div class="check"><x-icon name="CheckCircle" class="tick-icon"></x-icon><p class="check-text">Wireshark reads all <b>14 captures</b> without an error</p></div>
+<div class="check"><x-icon name="CheckCircle" class="tick-icon"></x-icon><p class="check-text">Ping times match the formula within <b>0.02 ms</b></p></div>
+</div>
+<div class="ttl"><p class="ttl-text">TTL 2</p></div>
+<aside>SPEAKER 3: ABDULLAH FARHAN  (3:24 to 3:50)
+
+But is it correct? Our routers understand Cisco commands. So we built nine of our cities in Cisco Packet Tracer too, and compared the routing tables. All one hundred and fifty-six routes are the same. After a cable cut, they are the same again. Our ping times also match the formula in the book.</aside>
+</section>

@@ -1,0 +1,18 @@
+// speaker 1, 2 and 3, as on the first slide
+export const NAMES = ['Syed Muhammad Nadey Ali', 'Maarij Moeen', 'Abdullah Farhan'];
+
+// [slide, speaker, what to say]; "(click)" is a click on the same slide
+export const SAY = [
+  ['title', 1, 'Assalam-o-alaikum. We want to begin with a true story.'],
+  ['story', 1, 'It is a Sunday night, the twenty-fourth of February, 2008. YouTube works. The yellow lines are its visitors. At 11:47 pm, Pakistan Telecom wants to block YouTube inside Pakistan. So it announces one new route. By mistake, this route also goes to Hong Kong, and from there to the whole world. In less than two minutes it is everywhere. Now YouTube’s visitors are sent to Pakistan, and their packets are lost. The repair takes about two hours. How can one route do that? Remember this question.'],
+  ['map', 1, 'To understand it, we built PAKNET: Pakistan’s internet, inside a browser. It has twelve cities, sixteen routers and twenty-four long cables. You choose two computers and send something: a ping, a traceroute, a web page, a download, an email or a phone call. And you watch every packet on its way.'],
+  ['zoom', 1, 'You can also zoom in. On the Earth, sea cables take us to the world. In Pakistan, routers connect the cities. In Karachi there is a data centre. And in one office there are PCs, a switch and a router. Now we open a packet.'],
+  ['packet', 2, 'This packet asks for a web page. It is like an envelope inside an envelope. Ethernet takes it to the next device. IP takes it across the country. TCP makes sure that nothing is lost. And inside is HTTP, the real question. These are real bytes: the real Wireshark opens them and shows exactly the same packet.'],
+  ['layers', 2, 'We did not use a network library. Every protocol here is our own code, from Ethernet and ARP at the bottom to DNS, HTTP and email at the top. There are fifty-one guided scenarios, in the order of our book. Each dot is one. Some of them are attacks, like ARP spoofing or a SYN flood.'],
+  ['tcp', 2, 'This scenario is a big download with TCP, and we measured this line. TCP starts with one packet and doubles on every trip. After 0.2 seconds it has seventy-seven packets on the way. That is too much. A queue is full, and a packet is lost. So TCP slows down and adds only one packet per trip. This is congestion control.'],
+  ['cut', 3, 'Now, routing. Packets go from Karachi to Lahore through Multan. We cut this cable. The routers tell their neighbours. That is called flooding. Then every router runs Dijkstra’s algorithm again, and the packets go through Faisalabad. OSPF needs 0.05 seconds for this. RIP, with Bellman-Ford, needs more than seven seconds.'],
+  ['proof', 3, 'But is it correct? Our routers understand Cisco commands. So we built nine of our cities in Cisco Packet Tracer too, and compared the routing tables. All one hundred and fifty-six routes are the same. After a cable cut, they are the same again. Our ping times also match the formula in the book.'],
+  ['longest', 3, 'So, back to YouTube. YouTube announced its network with a slash 22. Pakistan announced a piece of it with a slash 24. A router always takes the longest match. So the packets went to Pakistan. (click) YouTube answered with a slash 25. That is even longer, so the visitors came back. (click) Today the cure is RPKI: owners sign their routes. Without it, all five companies in PAKNET are fooled. With it, none.'],
+  ['end', 3, 'PAKNET is online. Scan the code and cut a cable yourself. And did you see the TTL in the corner? It went down by one on every slide, like at every router. Now it is zero, so our time is exceeded. Thank you!']
+];
+export const words = t => t.replace(/\(click\)/g, '').trim().split(/\s+/).length;

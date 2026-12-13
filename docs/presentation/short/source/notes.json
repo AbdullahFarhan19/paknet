@@ -1,0 +1,7 @@
+{
+ "title": "SPEAKER 1: SYED MUHAMMAD NADEY ALI  (0:00 to 0:11)\n\nAssalam-o-alaikum. I am Nadey, and with me are Maarij and Abdullah. Our project is PAKNET: Pakistan’s internet, rebuilt packet by packet.",
+ "map": "SPEAKER 1: SYED MUHAMMAD NADEY ALI  (0:11 to 0:39)\n\nIn class we learn how the internet works, but we never see it. So we built it as a map. PAKNET has twelve cities, sixteen routers and twenty-four long cables. You choose two computers and send something: a ping, a web page, an email or a phone call. Then you watch every packet travel across Pakistan.",
+ "zoom": "SPEAKER 2: MAARIJ MOEEN  (0:39 to 1:08)\n\nYou can also zoom in. From the whole Earth with its sea cables, to Pakistan, to Karachi, and into one office with its computers. And when you click a packet, it opens, like an envelope inside an envelope. So you can see what is inside. There are also fifty-one short scenarios that explain the topics of our course, step by step.",
+ "cut": "SPEAKER 3: ABDULLAH FARHAN  (1:08 to 1:30)\n\nPAKNET works like the real internet. If we cut a cable, the routers find a new way by themselves, in a fraction of a second. We also built part of our network in Cisco Packet Tracer, and Cisco’s routers chose the same ways as ours.",
+ "end": "SPEAKER 3: ABDULLAH FARHAN  (1:30 to 1:43)\n\nPAKNET runs in any browser, so you can try it with this code. Now we will show it to you live. Thank you!"
+}

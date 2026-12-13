@@ -14,10 +14,10 @@ Online since 3 December 2026: https://snadishah.github.io/paknet-live/ (reposito
 
 Checked on 3 December 2026: 79 tests, Wireshark, a visitor with a real mouse at three sizes, 354 button presses, and about 4,500 looks for overlapping text.
 
-Still to do (set aside by the author)
-1. Slides with a speaking script (7 to 8 minutes) and which scenarios to show live.
+Still to do (the deadline of 5 December was extended; the new date is not known yet)
+1. The report (the author will say when).
 2. Viva sheet.
-3. The author: names in the new Word report, and a look at its page breaks. Try the Packet Tracer file once alone before the viva.
+3. The author: names in the new Word report (on the slides and in the script they are done), and a look at its page breaks. Try the Packet Tracer file once alone before the viva.
 
 Added on 3 December 2026, late
 - **Muzaffarabad** is the 12th city (router `muz`, network 198.18.12.0/24, one cable to Islamabad). It stands last in `CITIES` and `LINKS`, because the place in these lists gives the router ids and the cable addresses. The nine cities in Packet Tracer are not touched by it.
@@ -28,3 +28,10 @@ Added on 3 December 2026, late
 Good to know
 - `.cache/` (not in git) has the downloaded map tiles and small test tools: `.cache/tour.mjs` plays scenarios and makes picture sheets.
 - A cost in OSPF counts for one direction. Lahore to Quetta goes through Peshawar, not Sukkur (152 against 154).
+
+Added on 4 December 2026
+- **Slides and script** for three speakers, about 4 min 50 s: `docs/presentation/` (start with its `README.md`). `PAKNET-slides.pptx` is the file to show (checked in PowerPoint for Mac, not on Windows), `PAKNET-slides.html` is the same for Chrome. Names, words and times are in `source/script.mjs`; `node docs/presentation/source/make.mjs` writes the HTML, the PDF and the PowerPoint file again. The clips are in `.cache/deck-media/` (not in git) and were filmed from the app with `source/film.mjs` and `source/shots.mjs`.
+- Fixed on 6 December: our router console now answers `show ip route ospf` (and `connected`, `static`, `rip`) like Cisco.
+
+Added on 13 December 2026
+- **The short talk** that Ms. Maryam Sajjad asked for (at most 5 slides, 2 to 3 minutes, then the demo): `docs/presentation/short/`. `PAKNET-5-slides.pptx` (checked in PowerPoint for Mac) and `PAKNET-script-2-minutes.pdf` (the words, the demo steps and short answers). Nadey: slides 1 and 2, Maarij: slide 3, Abdullah: slides 4 and 5.
