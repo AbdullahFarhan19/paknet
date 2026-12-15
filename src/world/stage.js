@@ -74,11 +74,14 @@ export class Stage {
     c.addEventListener('pointermove', e => { if (pinch) return; if (e.pointerType !== 'touch') this.ptr = { x: e.clientX, y: e.clientY }; if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 5) down.moved = true; if (down.moved) { this.drag.taz = down.az - dx * 0.14; this.drag.tel = down.el + dy * 0.1; } } });
     c.addEventListener('pointerdown', e => { this.finger = e.pointerType === 'touch'; if (pinch) return; down = { x: e.clientX, y: e.clientY, az: this.drag.taz, el: this.drag.tel }; c.setPointerCapture(e.pointerId); });
     c.addEventListener('pointercancel', () => { down = null; });
-    c.addEventListener('pointerup', e => { const d = down; down = null; if (d && !d.moved) { const h = this.hit(e.clientX, e.clientY); if (h) h.click(e); else this.app.nothing?.(); } });
+    c.addEventListener('pointerup', e => { const d = down; down = null; if (d && !d.moved) { const h = this.hit(e.clientX, e.clientY), n = e.pointerType === 'touch' && (!h || h.what === 'cable') ? this.nearName(e.clientX, e.clientY, h ? 6 : 14) : null; if (n) n.click(); else if (h) h.click(e); else this.app.nothing?.(); } });
     c.addEventListener('pointerleave', () => { this.ptr = null; });
+    c.addEventListener('click', () => {}); // a phone moves a tap onto the nearest button unless the map itself is something to tap
     // one turn of the wheel is one step: in, to what you point at, or out
     c.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - last > 260) wheel = 0; last = t; if (this.locked > t) return; wheel += e.deltaY; if (Math.abs(wheel) < 60) return; const into = wheel < 0; wheel = 0; this.locked = t + 1100; if (into) { const h = this.hit(e.clientX, e.clientY, true); if (h?.into) h.into(); else this.app.inward?.(this.nearest(e.clientX, e.clientY)); } else this.app.outward?.(); }, { passive: false });
   }
+  // a finger that just misses a name still opens it (a cable right under the finger wins)
+  nearName(x, y, r) { let best = null; for (const it of this.items) { if (!it.on || it.o || it.e.tagName !== 'BUTTON') continue; const q = it.e.getBoundingClientRect(), e = Math.hypot(Math.max(q.left - x, 0, x - q.right), Math.max(q.top - y, 0, y - q.bottom)); if (e < r) { r = e; best = it.e; } } return best; }
   // two fingers apart: one step in, to what lies between them; together: one step out
   pinch(p, [a, b]) { if (p.done || !a || !b) return; const r = Math.hypot(a.x - b.x, a.y - b.y) / p.d; if (r < 1.3 && r > 0.77) return; p.done = true; if (r > 1) { const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, h = this.hit(x, y, true); if (h?.into) h.into(); else this.app.inward?.(this.nearest(x, y)); } else this.app.outward?.(); }
   nearest(x, y) { if (this.view.name === 'world') return null; let best = null, d = 1e9; for (const p of this.view.picks) { const q = this.project(p.position), e = Math.hypot(q.x - x, q.y - y); if (e < d) { d = e; best = p.userData; } } return best; }
