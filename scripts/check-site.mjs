@@ -1,7 +1,7 @@
 // Uses the built site like a first-time visitor, with a real mouse and keyboard, at three laptop sizes.
 //   npm run build && npm run check:site
 import { chromium } from 'playwright'; import { mkdirSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
-mkdirSync('.verify', { recursive: true }); let bad = 0; const br = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+mkdirSync('.verify', { recursive: true }); let bad = 0; const br = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] }));
 for (const [W, H] of [[1280, 720], [1440, 900], [1728, 1080]]) {
   const p = await br.newPage({ viewport: { width: W, height: H } }), errors = []; p.on('console', m => m.type() === 'error' && errors.push(m.text())); p.on('pageerror', e => errors.push(e.message)); p.on('request', r => /^https?:/.test(r.url()) && errors.push('it asked the internet for ' + r.url()));
   const ok = (what, yes, more = '') => { if (!yes) { bad++; console.log(`  BAD  ${what} ${more}`); } else console.log(`  ok   ${what}`); }, at = () => p.evaluate(() => paknet.stage.at), wait = ms => p.waitForTimeout(ms), has = async s => (await p.locator(s).count()) > 0 && p.locator(s).first().isVisible(), pos = f => p.evaluate(f);

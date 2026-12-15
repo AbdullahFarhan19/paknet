@@ -61,5 +61,6 @@ export class Room extends View {
   mark(key, on) { const w = this.wires.get(key); if (w?.tube) { w.marked = on; w.tube.material = on ? MARK : CABLE; } }
   hover(u) { for (const [id, p] of this.plates) p.material.opacity = (u && p === u.plate) || this.lit === id ? 1 : 0; }
   light(id) { this.lit = id; this.hover(null); }
-  poses(free) { return { home: { x: 0.1, y: 0.3, z: 0.05, dist: this.fit(this.W + 1.3, this.D + 0.65, free), el: 42, az: -14 }, close: { x: 0, y: 0.4, z: 0.3, dist: this.fit(this.W - 0.8, this.D - 0.1, free), el: 44, az: -10 } }; }
+  // a phone held upright sees the room closer, from higher up and turned a little more
+  poses(free) { const ph = free.phone; return { home: { x: 0.1, y: 0.3, z: 0.05, dist: ph ? this.fit(this.W + 0.4, this.D + 1.2, free) : this.fit(this.W + 1.3, this.D + 0.65, free), el: ph ? 58 : 42, az: ph ? -30 : -14 }, close: { x: 0, y: 0.4, z: 0.3, dist: ph ? this.fit(this.W - 1.2, this.D + 0.4, free) : this.fit(this.W - 0.8, this.D - 0.1, free), el: ph ? 58 : 44, az: ph ? -26 : -10 } }; }
 }

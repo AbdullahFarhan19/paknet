@@ -60,5 +60,6 @@ export class City extends View {
   }
   way(a, id) { const b = CITIES[id]; return b ? Math.atan2(b.lat - a.lat, b.lon - a.lon) : 0; }
   hover(u) { for (const p of this.picks) if (p.userData.plate) p.userData.plate.material.opacity = u && p.userData.plate === u.plate ? 1 : 0; }
-  poses(free) { return { home: { x: 0, y: 0.35, z: 0.1, dist: this.fit(9.6, 6.3, free), el: 36, az: -14 }, top: { x: 0, y: 0, z: 0, dist: this.fit(9, 8, free), el: 70, az: 0 } }; }
+  // a phone held upright sees the city closer, higher and a little turned, so that it fills the tall screen
+  poses(free) { const ph = free.phone; return { home: { x: 0, y: 0.35, z: 0.1, dist: ph ? this.fit(8.4, 6.6, free) : this.fit(9.6, 6.3, free), el: ph ? 54 : 36, az: ph ? -24 : -14 }, top: { x: 0, y: 0, z: 0, dist: this.fit(ph ? 8 : 9, 8, free), el: 70, az: 0 } }; }
 }

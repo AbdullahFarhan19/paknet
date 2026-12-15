@@ -35,3 +35,7 @@ Added on 4 December 2026
 
 Added on 13 December 2026
 - **The short talk** that Ms. Maryam Sajjad asked for (at most 5 slides, 2 to 3 minutes, then the demo): `docs/presentation/short/`. `PAKNET-5-slides.pptx` (checked in PowerPoint for Mac) and `PAKNET-script-2-minutes.pdf` (the words, the demo steps and short answers). Nadey: slides 1 and 2, Maarij: slide 3, Abdullah: slides 4 and 5.
+
+Added on 15 December 2026
+- **Phones work.** The last slide has a QR code, so the site now has a phone layout: upright, everything lies full width (the map above, the panel, the bar of two rows at the bottom; lists and cards open as sheets above the bar; a touch on a panel's title folds it down). On its side, the panel is on the right and the bar full width. Two fingers step in or out. `npm run check:phone` takes pictures of every screen at six phone sizes (`.verify/phone/`).
+- **The demo walkthrough** (8 stops, about 7 minutes, with Cisco Packet Tracer as stop 6) is page 2 of `docs/presentation/short/PAKNET-script-2-minutes.pdf`; its words are in `source/script.mjs` (`WALK`).

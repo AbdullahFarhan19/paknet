@@ -7,7 +7,7 @@ Send a packet across Pakistan, open it, and see why it went that way. Networking
 
 ## Commands
 - `npm run build` → `dist/` (three files, opens with a double click). `npm run dev` → http://localhost:5173.
-- `npm test` (add `--reporter=dot`), `npm run check:wireshark` (needs Wireshark), `npm run build && npm run check:site`. Slower ones: `npm run check:buttons` (10 min), `node scripts/check-text.mjs 1440x900` (15 min; `ONLY=labs LAB=web,keep` for some scenarios).
+- `npm test` (add `--reporter=dot`), `npm run check:wireshark` (needs Wireshark), `npm run build && npm run check:site`. Phones: `npm run build && npm run check:phone` (6 sizes, pictures in `.verify/phone/`). Slower ones: `npm run check:buttons` (10 min), `node scripts/check-text.mjs 1440x900` (15 min; `ONLY=labs LAB=web,keep` for some scenarios).
 - The public site is the repository `snadishah/paknet-live` (GitHub Pages): it holds only the three files of `dist/`.
 - `npm run packet-tracer`: the Cisco commands, the steps and the comparison with the real Packet Tracer copy in `docs/packet-tracer/` (`PAKNET.pkt`). A change in OSPF costs, cables or addresses makes that copy old, and then the test fails.
 - The ground picture: `python3 scripts/bake-ground.py`; the globe: `python3 scripts/bake-earth.py`.
@@ -25,7 +25,7 @@ Send a packet across Pakistan, open it, and see why it went that way. Networking
 4. No free zoom: World → Pakistan → City → Inside, one step at a time.
 5. The site must work offline, from the file system, with no key.
 6. Numbers in the text come from the running network, not from memory.
-7. Laptop only. Do not work on phone layouts.
+7. Laptop first, and phones must work too (the slides end with a QR code). On a phone held upright (`max-width: 639px`) everything lies full width: the map above, the panel, the bar at the bottom; on a phone on its side (`max-height: 500px`) the panel is on the right and the bar full width. Check with `node scripts/check-phone.mjs`.
 8. Never read `dist/`, `node_modules/`, lock files, `.docx`, data JSON or images into context; never print `.env`.
 9. Never put `//` comments in the middle of a line.
 10. Never force-push. Ask before touching `main` or the public site.

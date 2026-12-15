@@ -2,7 +2,7 @@
 // every scenario, also while packets are moving.      npm run build && node scripts/check-text.mjs [1440x900 …]
 import { chromium } from 'playwright'; import { mkdirSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
 const only = process.env.ONLY?.split(','), sizes = process.argv.slice(2).length ? process.argv.slice(2) : ['1280x720', '1440x900', '1728x1080']; mkdirSync('.verify/text', { recursive: true });
-const br = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }); let total = 0, looks = 0;
+const br = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] })); let total = 0, looks = 0;
 
 const look = () => { // runs in the page
   const st = document.createElement('style'); st.textContent = '*{pointer-events:auto !important;cursor:default !important}'; document.head.append(st); const out = [], T = [], W = innerWidth, H = innerHeight, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

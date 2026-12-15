@@ -10,6 +10,7 @@
     "test": "vitest run",
     "check:wireshark": "node scripts/check-wireshark.mjs",
     "check:site": "node scripts/check-site.mjs",
+    "check:phone": "node scripts/check-phone.mjs",
     "cables": "node scripts/fetch-cables.mjs",
     "check:text": "node scripts/check-text.mjs",
     "check:buttons": "node scripts/check-buttons.mjs",

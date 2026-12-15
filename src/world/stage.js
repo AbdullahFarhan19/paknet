@@ -9,6 +9,7 @@ import { Flow } from './flow.js';
 import { lineMaterials } from './wires.js';
 import { film } from './light.js';
 import { Tags } from './tags.js';
+import { phone, side } from '../app/dom.js';
 
 const ease = t => 1 - (1 - t) ** 3, both = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), DEPTH = { world: 0, country: 1, city: 2, room: 3 };
 export class Stage {
@@ -18,10 +19,11 @@ export class Stage {
     this.cam = new THREE.PerspectiveCamera(26, 1, 0.02, 200); this.flow = new Flow(); this.ray = new THREE.Raycaster(); this.views = {}; this.inset = { right: 0, bottom: 96, top: 20, left: 0 }; this.marks = new Map(); this.says = []; this.text = new Tags(this); this.want = () => true; this.talk = true; this.drag = { az: 0, el: 0, taz: 0, tel: 0 };
     addEventListener('resize', () => this.size()); this.size(); this.mouse();
   }
-  get free() { return { W: this.W, H: this.H, w: this.W - this.inset.right - this.inset.left, h: this.H - this.inset.bottom - this.inset.top }; }
-  size() { this.W = innerWidth; this.H = innerHeight; this.renderer.setSize(this.W, this.H); for (const m of lineMaterials) m.resolution.set(this.W, this.H); this.offset(); if (this.view) { this.pose = this.goal = { ...this.poseOf(this.poseName) }; this.move = null; } }
+  get free() { return { W: this.W, H: this.H, w: this.W - this.inset.right - this.inset.left, h: this.H - this.inset.bottom - this.inset.top, phone: phone() }; }
+  size() { this.W = innerWidth; this.H = innerHeight; for (const it of this.items || []) it.w = 0; for (const s of this.says) s.w = 0; this.renderer.setSize(this.W, this.H); for (const m of lineMaterials) m.resolution.set(this.W, this.H); this.offset(); if (this.view) { this.pose = this.goal = { ...this.poseOf(this.poseName) }; this.move = null; } }
   offset() { this.cam.aspect = this.W / this.H; const x = (this.inset.right - this.inset.left) / 2, y = (this.inset.bottom - this.inset.top) / 2; this.cam.setViewOffset(this.W, this.H, x, y, this.W, this.H); }
-  setInset(i, secs = 0.45) { const from = { ...this.inset }; if (Object.keys(i).every(k => i[k] === from[k])) return; this.inset = { ...from, ...i }; this.insetMove = { from, to: { ...this.inset }, t: 0, secs }; this.inset = { ...this.inset }; if (this.view) this.look(this.poseName, secs); }
+  // on a phone the room around the map is measured from the bar and the panel (App.phoneInset), whatever was asked
+  setInset(i, secs = 0.45) { if ((phone() || side()) && this.app.phoneInset) i = this.app.phoneInset(); const from = { ...this.inset }; if (Object.keys(i).every(k => i[k] === from[k])) return; this.inset = { ...from, ...i }; this.insetMove = { from, to: { ...this.inset }, t: 0, secs }; this.inset = { ...this.inset }; if (this.view) this.look(this.poseName, secs); }
   poseOf(name) { const p = this.view.poses(this.free); return p[name] || p.home; }
 
   /* ---------- changing views ---------- */
@@ -62,19 +64,28 @@ export class Stage {
 
   /* ---------- the mouse ---------- */
   mouse() {
-    const c = this.renderer.domElement; let down = null, wheel = 0, last = 0;
-    c.addEventListener('pointermove', e => { this.ptr = { x: e.clientX, y: e.clientY }; if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 5) down.moved = true; if (down.moved) { this.drag.taz = down.az - dx * 0.14; this.drag.tel = down.el + dy * 0.1; } } });
-    c.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, az: this.drag.taz, el: this.drag.tel }; c.setPointerCapture(e.pointerId); });
+    const c = this.renderer.domElement; let down = null, wheel = 0, last = 0; const fingers = new Map(); let pinch = null;
+    // fingers are counted anywhere on the map, on a name too, so two of them always make a pinch
+    const B = this.box, quiet = { until: 0 }, lift = e => { if (!fingers.delete(e.pointerId)) return; if (pinch) { quiet.until = performance.now() + 450; down = null; } if (fingers.size < 2) pinch = null; };
+    B.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) { const [p, q] = [...fingers.values()]; pinch = { d: Math.hypot(p.x - q.x, p.y - q.y) || 1 }; down = null; } }, true);
+    B.addEventListener('pointermove', e => { if (!fingers.has(e.pointerId)) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinch) this.pinch(pinch, [...fingers.values()]); }, true);
+    for (const t of ['pointerup', 'pointercancel']) B.addEventListener(t, lift, true);
+    B.addEventListener('click', e => { if (performance.now() < quiet.until) { e.stopPropagation(); e.preventDefault(); } }, true);
+    c.addEventListener('pointermove', e => { if (pinch) return; if (e.pointerType !== 'touch') this.ptr = { x: e.clientX, y: e.clientY }; if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 5) down.moved = true; if (down.moved) { this.drag.taz = down.az - dx * 0.14; this.drag.tel = down.el + dy * 0.1; } } });
+    c.addEventListener('pointerdown', e => { this.finger = e.pointerType === 'touch'; if (pinch) return; down = { x: e.clientX, y: e.clientY, az: this.drag.taz, el: this.drag.tel }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointercancel', () => { down = null; });
     c.addEventListener('pointerup', e => { const d = down; down = null; if (d && !d.moved) { const h = this.hit(e.clientX, e.clientY); if (h) h.click(e); else this.app.nothing?.(); } });
     c.addEventListener('pointerleave', () => { this.ptr = null; });
     // one turn of the wheel is one step: in, to what you point at, or out
     c.addEventListener('wheel', e => { e.preventDefault(); const t = performance.now(); if (t - last > 260) wheel = 0; last = t; if (this.locked > t) return; wheel += e.deltaY; if (Math.abs(wheel) < 60) return; const into = wheel < 0; wheel = 0; this.locked = t + 1100; if (into) { const h = this.hit(e.clientX, e.clientY, true); if (h?.into) h.into(); else this.app.inward?.(this.nearest(e.clientX, e.clientY)); } else this.app.outward?.(); }, { passive: false });
   }
+  // two fingers apart: one step in, to what lies between them; together: one step out
+  pinch(p, [a, b]) { if (p.done || !a || !b) return; const r = Math.hypot(a.x - b.x, a.y - b.y) / p.d; if (r < 1.3 && r > 0.77) return; p.done = true; if (r > 1) { const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, h = this.hit(x, y, true); if (h?.into) h.into(); else this.app.inward?.(this.nearest(x, y)); } else this.app.outward?.(); }
   nearest(x, y) { if (this.view.name === 'world') return null; let best = null, d = 1e9; for (const p of this.view.picks) { const q = this.project(p.position), e = Math.hypot(q.x - x, q.y - y); if (e < d) { d = e; best = p.userData; } } return best; }
   hit(x, y, only = false) {
-    if (!this.view) return null; if (!only) { let best = null, d = 20; for (const s of this.flow.shown) { const p = this.project(s.pos), e = Math.hypot(p.x - x, p.y - y); if (e < d) { d = e; best = s; } } if (best) return { what: 'packet', click: () => this.app.openPacket(best.trip) }; }
+    if (!this.view) return null; if (!only) { let best = null, d = this.finger ? 30 : 20; for (const s of this.flow.shown) { const p = this.project(s.pos), e = Math.hypot(p.x - x, p.y - y); if (e < d) { d = e; best = s; } } if (best) return { what: 'packet', click: () => this.app.openPacket(best.trip) }; }
     this.ray.setFromCamera(new THREE.Vector2(x / this.W * 2 - 1, 1 - y / this.H * 2), this.cam); const h = this.ray.intersectObjects(this.view.picks, false)[0]; if (h) return { what: 'thing', u: h.object.userData, click: h.object.userData.onClick, into: h.object.userData.onClick };
-    if (only) return null; let near = null, d = 11; for (const w of this.view.wires.values()) { let q = null; for (let i = 0; i <= 40; i++) { const v = w.path.at(i / 40); if (this.view.name === 'world' && this.view.hidden(v, this.cam)) { q = null; continue; } v.y += this.view.name === 'world' ? 0 : w.lift * 0.5; const p = this.project(v); if (q) { const dx = p.x - q.x, dy = p.y - q.y, t = Math.max(0, Math.min(1, ((x - q.x) * dx + (y - q.y) * dy) / (dx * dx + dy * dy || 1))), e = Math.hypot(q.x + dx * t - x, q.y + dy * t - y); if (e < d) { d = e; near = w; } } q = p; } } const l = near && this.app.net?.link(near.key); return l ? { what: 'cable', link: l, click: () => this.app.cable(l, x, y) } : null;
+    if (only) return null; let near = null, d = this.finger ? 22 : 11; for (const w of this.view.wires.values()) { let q = null; for (let i = 0; i <= 40; i++) { const v = w.path.at(i / 40); if (this.view.name === 'world' && this.view.hidden(v, this.cam)) { q = null; continue; } v.y += this.view.name === 'world' ? 0 : w.lift * 0.5; const p = this.project(v); if (q) { const dx = p.x - q.x, dy = p.y - q.y, t = Math.max(0, Math.min(1, ((x - q.x) * dx + (y - q.y) * dy) / (dx * dx + dy * dy || 1))), e = Math.hypot(q.x + dx * t - x, q.y + dy * t - y); if (e < d) { d = e; near = w; } } q = p; } } const l = near && this.app.net?.link(near.key); return l ? { what: 'cable', link: l, click: () => this.app.cable(l, x, y) } : null;
   }
 
   /* ---------- one picture ---------- */
@@ -85,6 +96,7 @@ export class Stage {
     if (this.insetMove) { const i = this.insetMove; i.t = Math.min(1, i.t + dt / i.secs); const k = both(i.t); const now2 = {}; for (const q of Object.keys(i.to)) now2[q] = i.from[q] + (i.to[q] - i.from[q]) * k; const keep = this.inset; this.inset = now2; this.offset(); this.inset = keep; if (i.t >= 1) { this.insetMove = null; this.offset(); } }
     const d = this.drag, world = this.view.name === 'world'; if (!world) { d.taz = Math.max(-38, Math.min(38, d.taz)); d.tel = Math.max(-18, Math.min(24, d.tel)); } else d.tel = Math.max(-50, Math.min(50, d.tel)); d.az += (d.taz - d.az) * Math.min(1, dt * 9); d.el += (d.tel - d.el) * Math.min(1, dt * 9);
     if (this.view.name === 'world' && this.app.spinning) d.taz = d.az += dt * -2.6; const p = this.pose; this.view.aim(this.cam, world ? { ...p, lat: Math.max(-70, Math.min(84, p.lat + d.el * 0.8)), lon: p.lon + d.az } : { ...p, el: Math.max(16, Math.min(88, p.el + d.el)), az: p.az + d.az }); this.cam.updateMatrixWorld();
+    if (!world) { const far = Math.max(120, p.dist * 1.2 + 20); if (Math.abs(this.cam.far - far) > 1) { this.cam.far = far; this.cam.updateProjectionMatrix(); } } // a small map on a small phone is far away
     this.flow.update(this.view, this.cam, player.air, player.sim?.now || 0, this.want, this.app.picked);
     if (this.ptr && !this.move) { const h = this.hit(this.ptr.x, this.ptr.y); this.renderer.domElement.style.cursor = h ? 'pointer' : 'grab'; this.view.hover?.(h?.u || null); this.app.hover?.(h, this.ptr); }
     this.text.place(now); this.draw(); if (this.held === 2) this.reveal();

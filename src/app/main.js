@@ -15,7 +15,7 @@ import { Arrows } from './arrows.js';
 import { Tips } from './tips.js';
 import { Labs } from './labs.js';
 import { about } from './about.js';
-import { $, h, ms } from './dom.js';
+import { $, h, ms, phone, side } from './dom.js';
 import { PICTURE } from '../net/picture.js';
 
 const ROUTING = new Set(['ospf']);
@@ -24,6 +24,7 @@ class App {
     this.player = new Player(); this.stage = new Stage(this, $('#stage')); this.spinning = true; this.picked = null; this.showRouting = false;
     this.stage.want = t => this.wanted(t); this.panel = new Panel(this); this.bar = new Bar(this); this.tips = new Tips(this); this.labs = new Labs(this);
     this.load(buildPakistan()); this.stage.setInset({ left: Math.round(innerWidth * 0.42), bottom: 20 }, 0.001); this.stage.show('world', null, null, 'start', { instant: true }); this.stage.later('country');
+    this.wasPhone = phone() ? 'phone' : side() ? 'side' : ''; const watch = new ResizeObserver(() => this.fit()); watch.observe($('#bar')); watch.observe($('#panel')); watch.observe($('#result')); addEventListener('resize', () => this.relayout());
     about(this); const go = $('#go'); go.onclick = () => this.start(); go.disabled = false; go.textContent = 'Start'; addEventListener('keydown', e => this.key(e)); let last = performance.now();
     const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; this.player.tick(dt); this.labs.tick(); this.panel.tick(now); this.stage.frame(dt, now, this.player); this.bar.tick(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   }
@@ -46,6 +47,21 @@ class App {
     n.replaceChildren(...steps.flatMap(([t, f, here], i) => [i ? h('i') : null, here ? h('span', {}, t) : h('button', { type: 'button', onclick: f }, t)]).filter(Boolean)); this.tips.did('moved', a); this.labs.arrived?.(a);
   }
 
+  /* ---------- on a phone the map gets the room that the bar and the panel leave ---------- */
+  fit(secs = 0.35) {
+    this.tipAbove(); if (side()) { document.documentElement.style.setProperty('--barh', $('#bar').offsetHeight + 'px'); this.stage?.setInset(this.phoneInset(), secs); return; } if (!phone()) return; const r = document.documentElement.style, bar = $('#bar').offsetHeight, room = innerHeight - bar - 16 - 52, k = this.panel?.kind;
+    const big = (k === 'packet' || k === 'console' ? 0.68 : 0.58) - (innerHeight < 640 ? 0.08 : 0); // the map always keeps a third of the room
+    r.setProperty('--barh', bar + 'px'); r.setProperty('--ph', Math.round(Math.min(room * big, room - Math.max(110, room * 0.34))) + 'px'); r.setProperty('--stack', bar + (k ? $('#panel').offsetHeight + 8 : 0) + 'px'); this.stage?.setInset(this.phoneInset(), secs);
+  }
+  // a tip and the answer to a Send never lie on each other: the tip goes above the answer
+  tipAbove() { const t = $('#tip'), r = $('#result'); t.style.bottom = phone() || r.hidden ? '' : parseFloat(getComputedStyle(r).bottom) + r.offsetHeight + 8 + 'px'; }
+  phoneInset() { if (side()) return document.body.classList.contains('starting') ? { left: Math.round(innerWidth * 0.42), right: 0, top: 8, bottom: 8 } : { left: 0, top: 8, right: this.panel?.width ? this.panel.width + 16 : 0, bottom: $('#bar').offsetHeight + 16 }; if (document.body.classList.contains('starting')) return { left: 0, right: 0, top: 0, bottom: $('#start').offsetHeight + 28 }; return { left: 0, right: 0, top: 52, bottom: $('#bar').offsetHeight + 16 + (this.panel?.kind ? $('#panel').offsetHeight + 8 : 0) }; }
+  // a phone turned on its side becomes a small laptop screen, and back
+  relayout() {
+    const P = phone() ? 'phone' : side() ? 'side' : ''; if (P !== this.wasPhone) { this.wasPhone = P; if (this.panel.kind) this.panel.open(this.panel.kind, this.panel.data); if (!P) { const s = document.body.classList.contains('starting'); this.stage.setInset(s ? { left: Math.round(innerWidth * 0.42), right: 0, top: 20, bottom: 20 } : { left: 0, top: 20, right: this.panel.width ? this.panel.width + 16 : 0, bottom: this.labs.on ? 142 : 96 }, 0.3); } }
+    this.closePop(); this.bar.place();
+  }
+
   /* ---------- names ---------- */
   whereText(id) { const w = whereIs(this.net, id); return w ? CITIES[w.city].name : ''; }
   nameOfIp(a) { for (const d of Object.values(this.net.dev)) if (d.ports.some(p => p.ip === a)) return d.name; return ipStr(a); }
@@ -60,7 +76,7 @@ class App {
 
   /* ---------- small cards for a machine or a cable ---------- */
   closePop() { const p = $('#pop'); p.hidden = true; this.stage.text.next = 0; p.replaceChildren(); this.popFor?.setAttribute?.('aria-expanded', 'false'); this.popFor = null; }
-  pop(node, x, y, above = null) { const p = $('#pop'); this.closePop(); p.replaceChildren(node); p.hidden = false; const w = p.offsetWidth, ht = p.offsetHeight; p.style.left = Math.max(12, Math.min(innerWidth - w - 12 - (this.panel.width || 0), x)) + 'px'; p.style.top = (above != null ? Math.max(12, above - ht - 10) : Math.max(12, Math.min(innerHeight - ht - 110, y))) + 'px'; p.querySelector('button')?.focus({ preventScroll: true }); this.stage.text.next = 0; }
+  pop(node, x, y, above = null) { const p = $('#pop'); this.closePop(); p.replaceChildren(node); p.hidden = false; const w = p.offsetWidth, ht = p.offsetHeight; if (phone()) p.style.left = p.style.top = ''; else { p.style.left = Math.max(12, Math.min(innerWidth - w - 12 - (this.panel.width || 0), x)) + 'px'; p.style.top = (above != null ? Math.max(12, above - ht - 10) : Math.max(12, Math.min(innerHeight - ht - 110, y))) + 'px'; } p.querySelector('button')?.focus({ preventScroll: true }); this.stage.text.next = 0; }
   machine(id) {
     const d = this.net.dev[id], host = !!d.card, q = this.stage.project(this.stage.view.anchors.get(id)), rows = [], add = (k, v, mono) => rows.push(h('dt', {}, k), h('dd', { class: mono ? 'mono' : null }, v)); this.tips.did('machine', id);
     if (host) { add('IP address', d.address, 1); add('MAC address', d.card.mac, 1); if (d.gw) add('Its router', ipStr(d.gw), 1); } else if (d.statics) { add('Ports in use', String(d.ports.filter(p => p.link).length)); add('Routes it knows', String(d.table.length)); } else if (d.table) add('MAC addresses it knows', String(d.table.size)); else add('What it does', 'repeats everything');
