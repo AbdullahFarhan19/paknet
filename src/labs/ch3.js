@@ -11,7 +11,13 @@ function serverTcp(net, opts = {}, list = []) { const l = net.dev.web.listeners.
 const cwnd = c => cwndOf(c);
 // lose one packet of a kind, once
 function loseOnce(x, key, test) { const l = x.net.link(key); let done = false; l.lose = f => { if (done || !test(f)) return false; done = true; x.s.lost = f; return true; }; }
-const rdt = (mode, window, packets = 8) => x => { x.capture('pew-pc'); loseOnce(x, 'lhe-isb', f => f.ip?.udp?.seq === 2); x.panel('arrows', { hosts: ['pew-pc', 'lhe-pc'], title: 'Packets and their ACKs', small: 'packet 2 gets lost', max: 60 }); x.s.r = reliableSend(x.dev['pew-pc'], x.dev['lhe-pc'], { mode, window, packets, timeout: 60, onDone: r => { x.s.end = r; } }); };
+const rdt = (mode, window, packets = 8) => x => { x.capture('pew-pc'); loseOnce(x, 'lhe-isb', f => f.ip?.udp?.seq === 2); x.panel('arrows', { hosts: ['pew-pc', 'lhe-pc'], title: 'Packets and their ACKs', small: 'packet 2 gets lost', max: 60 }); x.s.r = reliableSend(x.dev['pew-pc'], x.dev['lhe-pc'], { mode, window, packets, timeout: 60, onEvent: e => tellRdt(x, mode, window, packets, e), onDone: r => { x.s.end = r; } }); };
+// what the sender in Peshawar and the receiver in Lahore are doing, written next to them on the map
+function tellRdt(x, mode, window, packets, e) {
+  const top = Math.min(packets, e.base + (mode === 'wait' ? 1 : window)) - 1, win = mode === 'wait' ? '' : ` · window ${e.base} to ${top}`;
+  const say = { send: `Sender: packet ${e.seq} sent${win}`, again: `Sender: timer ran out, packet ${e.seq} sent again`, ack: `Sender: ACK ${e.seq} came back${win}`, got: mode === 'sr' ? `Receiver: got packet ${e.seq}, kept it` : `Receiver: got packet ${e.seq}, in order`, thrown: `Receiver: packet ${e.seq} is out of order, thrown away`, twice: `Receiver: already have packet ${e.seq}` }[e.what];
+  if (say) x.note(e.what === 'send' || e.what === 'again' || e.what === 'ack' ? 'pew' : 'lhe', say);
+}
 const ackCount = (x, n) => x.app.capture.list.filter(e => e.way === 'in' && e.frame.ip?.udp?.ack != null).length >= n;
 
 export default [

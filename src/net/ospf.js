@@ -72,6 +72,7 @@ export class Ospf {
         const d = best + l.cost;
         if (d < (dist.get(l.id) ?? Infinity)) { dist.set(l.id, d); prev.set(l.id, u); first.set(l.id, u === this.id ? this.portTo(l.id) : first.get(u)); }
       }
+      steps[steps.length - 1].guesses = [...dist].filter(([v]) => !done.has(v)).map(([v, d]) => ({ router: v, cost: d, via: prev.get(v) }));
     }
     const routes = new Map();
     for (const [r, cost] of dist) { if (r === this.id) continue; const p = first.get(r); if (!p) continue; for (const l of this.news.get(r)?.links || []) { if (l.type !== 3) continue; let len = 0; while (len < 32 && (l.data >>> (31 - len)) & 1) len++; const k = l.id + '/' + len, c = cost + l.cost, o = routes.get(k); if (!o || c < o.metric) routes.set(k, { net: l.id, len, via: this.neighbors.get(p).ip, port: p, from: 'O', metric: c }); } }

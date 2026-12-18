@@ -20,7 +20,7 @@ export class Labs {
   /* ---------- running one ---------- */
   async start(id, to = 0) {
     const a = this.app, lab = LABS.find(l => l.id === id); if (document.body.classList.contains('starting')) { document.body.classList.remove('starting'); a.spinning = false; a.stage.setInset({ left: 0 }, 0.01); } $('#menu').hidden = true; $('#result').hidden = true; a.tips.show(); a.closePop(); a.panel.close(); this.on = lab; this.ready = true; this.until = null; this.i = -1; a.tips.show();
-    a.only = lab.only || null; a.showRouting = !!lab.showRouting; a.player.paused = true; a.player.speed = lab.pace || 1.3; const net = lab.net ? lab.net() : buildPakistan(lab.options); a.load(net); a.player.paused = true; a.stage.talk = lab.talk !== false;
+    a.only = lab.only || null; a.showRouting = !!lab.showRouting; a.player.paused = true; a.player.speed = lab.pace || 1.3; a.player.calm = 0.4; const net = lab.net ? lab.net() : buildPakistan(lab.options); a.load(net); a.player.paused = true; a.stage.talk = lab.talk !== false;
     this.x = new Context(a, this); this.i = -1; this.bar(); const v = lab.view || ['country']; this.x.instant = to > 0; this.x.place = v; if (!to) await this.x.arrive();
     for (let i = 0; i < to; i++) { this.enter(i); this.finish(); } this.x.instant = false; if (to) await this.x.arrive(); if (this.on === lab) this.enter(to);
   }
@@ -34,7 +34,7 @@ export class Labs {
   back() { if (this.on && this.i > 0) this.start(this.on.id, this.i - 1); else if (this.on) this.start(this.on.id); }
   end() { const n = LABS[(LABS.indexOf(this.on) + 1) % LABS.length]; this.start(n.id); }
   // keep the network as it is and let the person play with it
-  free(fresh = false) { const a = this.app; this.job?.done(); this.on = null; a.player.hold = null; a.player.fixed = null; a.player.speed = 1; a.player.paused = false; a.only = null; a.showRouting = false; a.stage.talk = true; a.stage.hush(); a.stage.mark([]); a.panel.close(); if (fresh) { a.load(buildPakistan()); if (a.stage.at.view !== 'country') a.go('country'); } a.bar.free(); a.bar.place(); a.stage.setInset({ bottom: 96 }, 0.3); a.tips.show(); }
+  free(fresh = false) { const a = this.app; this.job?.done(); this.on = null; a.player.hold = null; a.player.fixed = null; a.player.speed = 1; a.player.calm = 1; a.player.paused = false; a.only = null; a.showRouting = false; a.stage.talk = true; a.stage.hush(); a.stage.mark([]); a.panel.close(); if (fresh) { a.load(buildPakistan()); if (a.stage.at.view !== 'country') a.go('country'); } a.bar.free(); a.bar.place(); a.stage.setInset({ bottom: 96 }, 0.3); a.tips.show(); }
   tick() { if (!this.on || this.ready) return; if (this.until()) { this.ready = true; this.job?.done(); this.app.player.hold = null; this.app.player.paused = true; this.paint(); } }
 
   /* ---------- its bar ---------- */

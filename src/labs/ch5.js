@@ -15,15 +15,26 @@ const LISTEN = { title: 'The way to 208.65.153.238', small: 'in each company, th
 const ways = (x, addr = '208.65.153.238') => ({ ...LISTEN, rows: () => ['eu', 'jp', 'arelion', 'pccw', 'level3'].map(id => { const r = x.dev[id].lookup(ip(addr)); return [x.net.map.nodes.find(n => n.id === id).name, r?.net != null ? `${ipStr(r.net)}/${r.len}` : 'none', r?.path ? r.path.map(a => x.net.asOf(a).name).join(', ') : r ? 'direct' : 'nobody knows']; }) });
 const thief = (x, id) => { const r = x.dev[id].lookup(ip('208.65.153.238')); return r?.path?.includes(17557); };
 
+// Dijkstra in Karachi, one router at a time: final routers and guesses as notes on the map, the tree in yellow
+function spf(x) {
+  const home = s => !CITIES[x.net.routers.find(r => r.ospf.id === s.router)?.id]?.abroad, idOf = oid => x.net.routers.find(r => r.ospf.id === oid).id, list = x.dev.khi.ospf.steps.filter(home);
+  const S = x.s.spf = { list, k: 0, over: false, show(k) {
+    S.k = k; x.hush(); const done = list.slice(0, k + 1), keys = [];
+    for (const s of done) { if (s.via) { const a = idOf(s.router), b = idOf(s.via), l = x.net.links.find(q => q.kind !== 'lan' && ((q.from === a && q.to === b) || (q.from === b && q.to === a))); if (l) keys.push(l.key); } x.note(idOf(s.router), `${s.cost} final`); }
+    const last = done.length < list.length ? done[done.length - 1] : null; for (const g of (last?.guesses || []).filter(home)) x.note(idOf(g.router), `guess ${g.cost}`, { cls: 'look guess' });
+    x.mark(keys);
+  } };
+  return S;
+}
+
 export default [
   {
     id: 'dijkstra', title: 'How a router finds the shortest way', book: '5.2.1',
     steps: [
-      { say: 'Every router knows the whole map and the **cost** of each cable: its length divided by 10. Karachi now looks for the shortest way to everyone.', do: x => { x.s.n = 1; x.panel('table', { custom: { title: 'Dijkstra', small: 'in the router of Karachi', cols: ['Step', 'Nearest router', 'Cost', 'Came from'], rows: () => x.dev.khi.ospf.steps.filter(s => !CITIES[x.net.routers.find(r => r.ospf.id === s.router).id]?.abroad).slice(0, x.s.n).map((s, i) => [i + 1, nameOfId(x, s.router), s.cost, s.via ? nameOfId(x, s.via) : 'start']) } }); x.s.show = () => { const ids = x.dev.khi.ospf.steps.filter(s => !CITIES[x.net.routers.find(r => r.ospf.id === s.router).id]?.abroad).slice(0, x.s.n), keys = []; for (const s of ids) if (s.via) { const a = x.net.routers.find(r => r.ospf.id === s.router).id, b = x.net.routers.find(r => r.ospf.id === s.via).id, l = x.net.links.find(q => q.kind !== 'lan' && ((q.from === a && q.to === b) || (q.from === b && q.to === a))); if (l) keys.push(l.key); } x.mark(keys); }; } },
-      { say: 'It always takes the **nearest router** that is not done yet. First Hyderabad, cost 22. Then Sukkur: 22 + 39 = 61.', do: x => { x.s.n = 3; x.s.show(); } },
-      { say: 'From each new router it looks whether the others can be reached **more cheaply** through it.', do: x => { x.s.n = 6; x.s.show(); } },
-      { say: 'At the end there is one shortest way to everyone. The yellow cables are a tree with **Karachi as its root**.', do: x => { x.s.n = 99; x.s.show(); } },
-      { say: 'From this tree the router fills its routing table. Each of the other routers does the same, starting from itself.', do: x => x.panel('table', { what: 'route', id: 'khi' }) }
+      { say: 'Every router knows the whole map and the **cost** of each cable (its length ÷ 10). Karachi wants the cheapest way to every city. It starts at cost **0**.', do: x => { spf(x).show(0); x.panel('table', { custom: { title: 'Dijkstra', small: 'in the router of Karachi', cols: ['Step', 'Final router', 'Cost', 'Came from'], rows: () => x.s.spf.list.slice(0, x.s.spf.k + 1).map((s, i) => [i + 1, nameOfId(x, s.router), s.cost, s.via ? nameOfId(x, s.via) : 'start']) } }); } },
+      { say: x => { const S = x.s.spf; if (!S) return ''; const s = S.list[S.k]; return S.k === 0 ? 'Karachi’s neighbours get a **first guess**: the cost of the cable to them. The yellow notes show each guess.' : S.k >= S.list.length - 1 && S.over ? `Done. All ${S.list.length} routers are final.` : `Take the **cheapest guess** that is not final: **${nameOfId(x, s.router)}**, cost **${s.cost}** (through ${nameOfId(x, s.via)}). It is now final, and its neighbours get better guesses.`; }, limit: 1, do: x => { const S = x.s.spf; if (x.instant) { S.over = true; S.show((S.k = S.list.length - 1)); x.when(() => true); return; } S.k = 0; S.show(0); S.timer = setInterval(() => { if (x.labs.on?.id !== 'dijkstra' || x.labs.i !== 1) return clearInterval(S.timer); if (S.k < S.list.length - 1) { S.k++; S.show(S.k); } else { S.over = true; clearInterval(S.timer); } x.labs.paint(); }, 3200); x.when(() => S.over); }, after: x => { const S = x.s.spf; clearInterval(S.timer); S.k = S.list.length - 1; S.over = true; S.show(S.k); } },
+      { say: 'At the end there is one cheapest way to every city. The yellow cables form a **tree** with Karachi as its root.', do: x => x.s.spf.show(x.s.spf.list.length - 1) },
+      { say: 'From this tree Karachi fills its **routing table**: for each network, the first cable on the cheapest way. Every other router does the same from itself.', do: x => { x.hush(); x.panel('table', { what: 'route', id: 'khi' }); } }
     ]
   },
   {

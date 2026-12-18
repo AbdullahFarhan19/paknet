@@ -34,9 +34,9 @@ export class Tags {
   }
   // the favourite side first, then the others, then a little further away
   sides(first) { const a = AROUND[first], rest = SIDES.filter(s => s !== a); return [a, ...rest].flatMap(s => [[s, 0]]).concat([a, ...rest].map(s => [s, 20]), [a, ...rest].map(s => [s, 44])); }
-  // a small speech bubble for each packet in sight, when there are only a few of them
+  // a small speech bubble for each packet in sight, when there are only a few of them; in a scenario always the first few
   talk() {
-    const S = this.s, list = S.flow.shown, few = S.talk && list.length <= 4 ? list : []; while (this.chips.length < few.length) { const e = document.createElement('div'); e.className = 'say pk'; e.append(document.createElement('b'), document.createElement('span')); e.onclick = () => S.app.openPacket(e.trip); this.chips.push({ e }); }
+    const S = this.s, list = S.flow.shown, lab = !!S.app.labs?.on, few = lab ? list.slice(0, S.talk ? 4 : 2) : S.talk && list.length <= 4 ? list : []; while (this.chips.length < few.length) { const e = document.createElement('div'); e.className = 'say pk'; e.append(document.createElement('b'), document.createElement('span')); e.onclick = () => S.app.openPacket(e.trip); this.chips.push({ e }); }
     this.chips.forEach((c, i) => { const s = few[i]; if (!s) { if (c.on) { c.e.remove(); c.on = false; c.k = null; } return; } if (c.e.trip !== s.trip) { const same = c.e.trip?.frame.ip?.uid === s.trip.frame.ip?.uid; c.e.trip = s.trip; c.e.firstChild.textContent = tagOf(s.trip.frame); c.e.firstChild.style.background = S.flow.color(s.trip.frame); c.e.lastChild.textContent = describe(s.trip.frame).easy; c.w = 0; if (!same) c.k = null; } if (!c.on || !c.e.isConnected) { S.tags.append(c.e); c.on = true; c.w = 0; } c.pos = s.pos; }); return this.chips.slice(0, few.length);
   }
 }

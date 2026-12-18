@@ -22,7 +22,7 @@ Send a packet across Pakistan, open it, and see why it went that way. Networking
 1. Easy English, real terms. One short sentence per step (the test allows 34 words). "Packet", never "parcel".
 2. Only the map and the bar are on screen. One panel at a time, opened on request.
 3. Colour means protocol (Wireshark's colours). Green = what you can do. Yellow = what you are looking at. Red = lost or cut.
-4. No free zoom: World → Pakistan → City → Inside, one step at a time.
+4. Zoom is free on the same map (wheel or two fingers); going World → Pakistan → City → Inside is by a click, one step at a time.
 5. The site must work offline, from the file system, with no key.
 6. Numbers in the text come from the running network, not from memory.
 7. Laptop first, and phones must work too (the slides end with a QR code). On a phone held upright (`max-width: 639px`) everything lies full width: the map above, the panel, the bar at the bottom; on a phone on its side (`max-height: 500px`) the panel is on the right and the bar full width. Check with `node scripts/check-phone.mjs`.
