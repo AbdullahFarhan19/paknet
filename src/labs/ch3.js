@@ -42,7 +42,7 @@ export default [
   {
     id: 'udp', title: 'A phone call does not wait', book: '3.3 and 3.5.4', talk: false, view: ['country', null, null, 'north'],
     steps: [
-      { say: 'The cable between Lahore and Islamabad is damaged: it **loses 1 packet in 10**. First a phone call, over **UDP**.', do: x => { x.net.link('lhe-isb').loss = 0.1; x.mark(['lhe-isb']); voiceCall(x.dev['lhe-pc'], x.dev['isb-pc'], { seconds: 2, onDone: r => { x.s.v = r; } }); x.fixed(240); x.when(() => x.s.v); } },
+      { say: 'The cable between Lahore and Islamabad is damaged: it **loses 1 packet in 10**. First a phone call, over **UDP**.', do: x => { x.net.link('lhe-isb').loss = 0.1; x.mark(['lhe-isb']); voiceCall(x.dev['lhe-pc'], x.dev['isb-pc'], { seconds: 1, onDone: r => { x.s.v = r; } }); x.fixed(110); x.when(() => x.s.v); } },
       { say: x => `**${x.s.v.got} of ${x.s.v.sent}** pieces of voice arrived. The lost ones are gone: you hear a small click, but the call never stops.` },
       { say: 'Now a file of 300 KB over the same bad cable, with **TCP**.', do: x => { x.dev.web.pages['/file'] = { type: 'application/zip', len: 3e5 }; serverTcp(x.net, {}, (x.s.list = [])); webGet(x.dev['isb-pc'], WEB, SITE, ['/file'], { onPage: (p, i) => { x.s.f = i; } }); x.fixed(300); x.when(() => x.s.f); } },
       { say: x => `Every byte arrived. TCP noticed each hole and sent **${x.s.list[0].stats.resent} packets again**. It took ${sec(x.s.f.ms)}: a file can wait, a voice cannot.` }

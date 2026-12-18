@@ -79,8 +79,8 @@ export default [
     steps: [
       { say: 'No fibre reaches this village near Kharan. Its clinic has a dish and talks to the satellite **PakSat-MM1**.', do: x => { x.capture('khr-pc'); x.dev['khr-pc'].ping(x.dev['lhe-pc'].address, { count: 1, wait: 3000 }); x.when(() => entry(x, isReply, 'in')); } },
       { say: x => `A ping to Lahore takes **${ms(gap(x, isPing, isReply))}**. Over fibre it would be about 20.`, do: x => x.go('world', null, null, 'space') },
-      { say: 'This is why. The satellite really is **35,786 km** away, drawn to scale here. Up, down, up and down again: even light needs half a second.' },
-      { say: x => `A phone call still works${x.s.v ? `: **${x.s.v.got} of ${x.s.v.sent}** pieces arrived` : ''}. But when you stop talking, you wait half a second for the answer.`, do: x => { x.go('country', null, null, 'sky'); voiceCall(x.dev['khr-pc'], x.dev['lhe-pc'], { seconds: 1, onDone: r => { x.s.v = r; } }); x.fixed(420); x.when(() => x.s.v); } },
+      { say: 'This is why. The satellite really is **35,786 km** away, drawn to scale here. Watch one ping: up, down, up and down again. Even light needs half a second.', do: x => { x.s.n0 = x.app.capture.list.length; x.dev['khr-pc'].ping(x.dev['lhe-pc'].address, { count: 1, wait: 3000 }); x.when(() => x.app.capture.list.slice(x.s.n0).some(e => isReply(e.frame) && e.way === 'in')); } },
+      { say: x => `A phone call still works${x.s.v ? `: **${x.s.v.got} of ${x.s.v.sent}** pieces arrived` : ''}. But when you stop talking, you wait half a second for the answer.`, do: x => { x.go('country', null, null, 'sky'); voiceCall(x.dev['khr-pc'], x.dev['lhe-pc'], { seconds: 1, onDone: r => { x.s.v = r; } }); x.fixed(130); x.when(() => x.s.v); } },
       { say: 'Starlink satellites fly 65 times lower, at 550 km. That is why they are so much faster, but thousands of them are needed.' }
     ]
   }

@@ -48,9 +48,9 @@ export default [
   {
     id: 'cdn', title: 'A copy next door', book: '2.6.3', view: ['world'], talk: false,
     steps: [
-      { say: 'A student in Lahore watches a clip. The server is in **Marseille**, 8,700 km of sea cable away.', do: x => { webGet(x.dev['lhe-pc'], '203.0.113.80', 'video.example', ['/clip'], { onDone: r => { x.s.a = r.ms; } }); x.fixed(350); x.when(() => x.s.a); } },
+      { say: 'A student in Lahore watches a clip. The server is in **Marseille**, 8,700 km of sea cable away.', do: x => { webGet(x.dev['lhe-pc'], '203.0.113.80', 'video.example', ['/clip'], { onDone: r => { x.s.a = r.ms; } }); x.fixed(110); x.when(() => x.s.a); } },
       { say: x => `1.5 MB took **${sec(x.s.a)}**. The sender must wait for answers, and each answer has to come back through the sea.` },
-      { say: 'So the video company puts a **copy in Karachi**. The same clip again.', do: x => { x.go('country'); webGet(x.dev['lhe-pc'], '198.18.1.80', 'video.example', ['/clip'], { onDone: r => { x.s.b = r.ms; } }); x.fixed(120); x.when(() => x.s.b); } },
+      { say: 'So the video company puts a **copy in Karachi**. The same clip again.', do: x => { x.go('country'); webGet(x.dev['lhe-pc'], '198.18.1.80', 'video.example', ['/clip'], { onDone: r => { x.s.b = r.ms; } }); x.fixed(35); x.when(() => x.s.b); } },
       { say: x => `**${sec(x.s.b)}**, and nothing went through the sea. Netflix and YouTube do this everywhere. It is called a **CDN**.` }
     ]
   },
